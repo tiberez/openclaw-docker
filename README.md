@@ -101,6 +101,76 @@ OPENCLAW_IMAGE=ghcr.io/openclaw/openclaw:v2026.2.9
 
 Available versions are tagged as `v*` in GHCR.
 
+## Sandboxing (Optional)
+
+OpenClaw can run tools inside Docker containers to reduce blast radius. This is an optional security feature.
+
+### Security Note
+
+The Docker socket is mounted read-only into the gateway container to enable sandboxing. This allows the gateway to create sandbox containers. Ensure you properly configure sandbox settings to limit what containers can access.
+
+### Enabling Sandboxing
+
+1. **Build the sandbox image** (required for sandboxing):
+
+```bash
+# Clone the main repository
+git clone https://github.com/openclaw/openclaw.git
+cd openclaw
+
+# Build the sandbox image
+./scripts/sandbox-setup.sh
+
+# Optional: Build the sandbox browser image
+./scripts/sandbox-browser-setup.sh
+```
+
+2. **Configure sandboxing in `.env`**:
+
+```bash
+# Enable sandboxing for non-main sessions (recommended)
+OPENCLAW_SANDBOX_MODE=non-main
+
+# Sandbox options
+OPENCLAW_SANDBOX_SCOPE=session        # One container per session
+OPENCLAW_SANDBOX_WORKSPACE_ACCESS=none  # Isolated workspace
+OPENCLAW_SANDBOX_NETWORK=none        # No network (isolated)
+```
+
+3. **Restart the gateway**:
+
+```bash
+docker compose restart openclaw-gateway
+```
+
+### Sandbox Configuration Options
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `OPENCLAW_SANDBOX_MODE` | `off` | When to sandbox: `off`, `non-main`, `all` |
+| `OPENCLAW_SANDBOX_SCOPE` | `session` | Container scope: `session`, `agent`, `shared` |
+| `OPENCLAW_SANDBOX_WORKSPACE_ACCESS` | `none` | Workspace access: `none`, `ro`, `rw` |
+| `OPENCLAW_SANDBOX_IMAGE` | `openclaw-sandbox:bookworm-slim` | Sandbox image to use |
+| `OPENCLAW_SANDBOX_NETWORK` | `none` | Network mode: `none`, `bridge`, `host` |
+
+### Sandbox Modes Explained
+
+- **`off`**: No sandboxing. Tools run directly on the host (default).
+- **`non-main`**: Only non-main sessions are sandboxed. Recommended for normal usage - your main chat runs on the host, while group/channel sessions are isolated.
+- **`all`**: Every session runs in a sandbox, including the main session.
+
+### What Gets Sandboxed
+
+- Tool execution (exec, read, write, edit, apply_patch, process, etc.)
+- Optional sandboxed browser (if enabled)
+
+### What Is NOT Sandboxed
+
+- The Gateway process itself
+- Tools explicitly marked as elevated (`tools.elevated`)
+
+For more details, see the [OpenClaw Sandbox Documentation](https://docs.openclaw.ai/security/sandbox).
+
 ## Persistent Data
 
 Configuration and workspace data are stored in named Docker volumes:

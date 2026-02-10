@@ -9,9 +9,23 @@ services:
       CLAUDE_AI_SESSION_KEY: ${CLAUDE_AI_SESSION_KEY:-}
       CLAUDE_WEB_SESSION_KEY: ${CLAUDE_WEB_SESSION_KEY:-}
       CLAUDE_WEB_COOKIE: ${CLAUDE_WEB_COOKIE:-}
+      # Sandbox configuration (optional)
+      # Set to enable sandboxing: "off", "non-main", or "all"
+      OPENCLAW_SANDBOX_MODE: ${OPENCLAW_SANDBOX_MODE:-off}
+      # Sandbox scope: "session", "agent", or "shared"
+      OPENCLAW_SANDBOX_SCOPE: ${OPENCLAW_SANDBOX_SCOPE:-session}
+      # Sandbox workspace access: "none", "ro", or "rw"
+      OPENCLAW_SANDBOX_WORKSPACE_ACCESS: ${OPENCLAW_SANDBOX_WORKSPACE_ACCESS:-none}
+      # Sandbox image (default: openclaw-sandbox:bookworm-slim)
+      OPENCLAW_SANDBOX_IMAGE: ${OPENCLAW_SANDBOX_IMAGE:-openclaw-sandbox:bookworm-slim}
+      # Sandbox network mode (default: "none" for isolation)
+      OPENCLAW_SANDBOX_NETWORK: ${OPENCLAW_SANDBOX_NETWORK:-none}
     volumes:
       - openclaw-config:/home/node/.openclaw
       - openclaw-workspace:/home/node/.openclaw/workspace
+      # Docker socket for sandbox support (required when OPENCLAW_SANDBOX_MODE != "off")
+      # Security: Allows gateway to create containers; ensure OPENCLAW_SANDBOX_MODE is configured properly
+      - ${OPENCLAW_DOCKER_SOCKET_PATH:-/var/run/docker.sock}:/var/run/docker.sock:ro
     ports:
       - "${OPENCLAW_GATEWAY_PORT:-18789}:18789"
       - "${OPENCLAW_BRIDGE_PORT:-18790}:18790"
