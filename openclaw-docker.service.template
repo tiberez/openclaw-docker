@@ -1,0 +1,16 @@
+[Unit]
+Description=OpenClaw service
+Requires=docker.service
+After=docker.service
+
+[Service]
+Restart=on-failure
+
+Environment=OPENCLAW_DOCKERCOMPOSEFILE=docker-compose.yaml
+
+WorkingDirectory=/usr/local/openclaw-docker
+ExecStart=/usr/local/bin/docker compose -f ${OPENCLAW_DOCKERCOMPOSEFILE} up --remove-orphans
+ExecStop=/usr/local/bin/docker compose -f ${OPENCLAW_DOCKERCOMPOSEFILE} down
+
+[Install]
+WantedBy=multi-user.target

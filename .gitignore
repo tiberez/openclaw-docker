@@ -1,0 +1,16 @@
+# Environment file (contains sensitive tokens)
+.env
+
+# Generated service files (users customize from templates)
+openclaw-docker.service
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor files
+*.swp
+*.swo
+*~
+.vscode
+.idea
